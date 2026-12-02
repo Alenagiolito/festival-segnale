@@ -1,6 +1,6 @@
 # Scheda dati — Segnale
 
-Il Programma del sito è generato da due file JSON: `eventi.json` e `sedi.json`.
+Il Programma del sito è generato da due schede di un foglio Google pubblicato sul web in formato CSV: `eventi` e `sedi`. Le copie dei dati in formato JSON (`dati/eventi.json`, `dati/sedi.json`) e CSV (`dati/eventi.csv`, `dati/sedi.csv`) restano nella repository, ma la pagina non le legge più.
 
 ## 1. Entità
 
@@ -9,11 +9,13 @@ Il Programma del sito è generato da due file JSON: `eventi.json` e `sedi.json`.
 
 ## 2. Campi
 
+Nel foglio e nel CSV pubblicato ogni valore arriva alla pagina come testo, anche `id` e `sede_id`: il codice li confronta come testo.
+
 ### Sede
 
 | Campo | Tipo | Esempio |
 | --- | --- | --- |
-| id | numero | 1 |
+| id | numero (nel CSV arriva come testo) | 1 |
 | nome | testo | Officina Nord — Sede centrale |
 | indirizzo | testo | Corso Duca degli Abruzzi 24, Torino |
 
@@ -21,7 +23,7 @@ Il Programma del sito è generato da due file JSON: `eventi.json` e `sedi.json`.
 
 | Campo | Tipo | Esempio |
 | --- | --- | --- |
-| id | numero | 1 |
+| id | numero (nel CSV arriva come testo) | 1 |
 | titolo | testo | Lettere in movimento |
 | data | testo (AAAA-MM-GG) | 2026-06-12 |
 | orario | testo | 10:00 |
@@ -29,7 +31,7 @@ Il Programma del sito è generato da due file JSON: `eventi.json` e `sedi.json`.
 | descrizione | testo | Come cambia un messaggio quando cambiano le lettere? Un incontro su tipografia, ritmo e comunicazione visiva. |
 | immagine | testo (percorso del file) | assets/lettere-in-movimento.svg |
 | immagine_alt | testo | Lettere geometriche disposte su una griglia |
-| sede_id | numero (riferimento alla sede) | 1 |
+| sede_id | numero (nel CSV arriva come testo), riferimento alla sede | 1 |
 
 ## 3. Chiavi
 
@@ -67,8 +69,8 @@ Sei eventi e tre sedi.
 
 ## 6. Chi aggiorna i dati e come
 
-Chi cura il sito modifica i file `dati/eventi.json` e `dati/sedi.json` nella repository e pubblica le modifiche con commit e push; GitHub Pages aggiorna il sito.
+I dati stanno nel foglio Google «Segnale — dati», nelle schede `eventi` e `sedi`. Chi ha accesso al foglio modifica una cella; non servono commit, push o la repository. Il foglio pubblicato si aggiorna dopo pochi secondi e il sito legge il CSV aggiornato: la modifica può comparire dopo alcuni minuti, perché il browser tiene una copia temporanea. Il foglio è pubblicato sul web: chiunque abbia l'indirizzo può leggere i dati, ma solo chi ha accesso al foglio può modificarli. Per questo contiene solo dati del festival immaginario, adatti a un cartellone.
 
 ## 7. Che cosa mostra la pagina
 
-La pagina Programma mostra una scheda per ogni evento, con titolo, immagine, giorno, orario, categoria, descrizione e il nome della sede, preso da `sedi.json` tramite `sede_id`. Se i dati stanno caricando, non ci sono eventi o un file non si legge, mostra un messaggio. Se la sede di un evento non esiste, l'evento compare con «Sede da definire».
+La pagina Programma legge i due indirizzi CSV pubblicati e mostra una scheda per ogni evento, con titolo, immagine, giorno, orario, categoria, descrizione e il nome della sede, preso dalla scheda `sedi` tramite `sede_id`. Se i dati stanno caricando, non ci sono eventi o un indirizzo non risponde, mostra un messaggio. Se la sede di un evento non esiste, l'evento compare con «Sede da definire».
