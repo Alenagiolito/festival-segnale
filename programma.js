@@ -1,3 +1,8 @@
+const indirizzoEventi =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbnlexPtG0WoMabW_e6O23kK5rxyXZdpzYyG-X_XtDJq7cXPnK3WZv6a38-mElV7cMquQALbncgTXh/pub?gid=1683034867&single=true&output=csv";
+const indirizzoSedi =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbnlexPtG0WoMabW_e6O23kK5rxyXZdpzYyG-X_XtDJq7cXPnK3WZv6a38-mElV7cMquQALbncgTXh/pub?gid=255424271&single=true&output=csv";
+
 const stato = document.getElementById("stato-programma");
 const elenco = document.getElementById("elenco-eventi");
 
@@ -25,8 +30,34 @@ function creaElemento(tag, classe, testo) {
   return elemento;
 }
 
+async function leggiCsv(indirizzo, campiRichiesti) {
+  const risposta = await fetch(indirizzo);
+  if (!risposta.ok) {
+    throw new Error("Impossibile leggere " + indirizzo);
+  }
+
+  const testo = await risposta.text();
+  const risultato = Papa.parse(testo, {
+    header: true,
+    skipEmptyLines: "greedy",
+    transformHeader: (nome) => nome.trim()
+  });
+
+  const campi = risultato.meta.fields || [];
+  campiRichiesti.forEach((campo) => {
+    if (!campi.includes(campo)) {
+      throw new Error("Campo mancante nei dati: " + campo);
+    }
+  });
+
+  return risultato.data;
+}
+
 function creaScheda(evento, sedi) {
-  const sede = sedi.find((s) => s.id === evento.sede_id);
+  // Nel CSV ogni valore è testo: confronto id e sede_id come testo
+  const sede = sedi.find(
+    (s) => String(s.id).trim() === String(evento.sede_id).trim()
+  );
   const nomeSede = sede ? sede.nome : "Sede da definire";
 
   const scheda = creaElemento("article", "event-card");
@@ -58,19 +89,8 @@ function creaScheda(evento, sedi) {
 
 async function caricaProgramma() {
   try {
-    const rispostaEventi = await fetch("dati/eventi.json");
-    const rispostaSedi = await fetch("dati/sedi.json");
-
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error("Impossibile leggere i file dei dati");
-    }
-
-    const eventi = await rispostaEventi.json();
-    const sedi = await rispostaSedi.json();
-
-    if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-      throw new Error("Formato dei dati non valido");
-    }
+    const eventi = await leggiCsv(indirizzoEventi, ["id", "titolo", "sede_id"]);
+    const sedi = await leggiCsv(indirizzoSedi, ["id", "nome"]);
 
     if (eventi.length === 0) {
       stato.textContent = "Nessun evento in programma.";
@@ -84,7 +104,7 @@ async function caricaProgramma() {
   } catch (errore) {
     console.error(errore);
     elenco.replaceChildren();
-    stato.textContent = "Il programma non è disponibile.";
+    stato.textContent = "Il programma non è disponibile. Riprova più tardi.";
   }
 }
 
